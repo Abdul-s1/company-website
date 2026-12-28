@@ -48,7 +48,10 @@ def connect():
     server = Server(context=context, timeout=60)
     server.connect(HOST, PORT)
     server.host = CERTIFICATE_NAME
-    server.login(os.environ['XNEELO_FTP_USER'], os.environ['XNEELO_FTP_PASSWORD'])
+    try:                                       # ignore spaces pasted by accident
+        server.login(os.environ['XNEELO_FTP_USER'].strip(), os.environ['XNEELO_FTP_PASSWORD'].strip())
+    except ftplib.error_perm as error:
+        raise SystemExit(f'Stopped: Xneelo refused the login ({error}). Check both secrets on GitHub. Nothing was changed.')
     server.prot_p()
     # Some FTP users start inside public_html already
     if FOLDER in [name.rsplit('/', 1)[-1] for name in server.nlst()]:
@@ -147,6 +150,7 @@ def report(title, changes):
 def main(action):
     if not os.environ.get('XNEELO_FTP_USER') or not os.environ.get('XNEELO_FTP_PASSWORD'):
         raise SystemExit('Stopped: add XNEELO_FTP_USER and XNEELO_FTP_PASSWORD in GitHub first (Settings > Secrets and variables > Actions).')
+    connect().quit()          # try the login once before opening several connections
     changes = compare(list(website_files()))
     if action == 'check':
         report('What will change on nssmart.co.za', changes)
