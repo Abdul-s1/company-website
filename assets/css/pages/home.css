@@ -309,18 +309,41 @@ html.has-intro .intro {
   .compare__label { top: 14px; }
 }
 
-/* --- 1b. Before and after ------------------------------------------------- */
+/* --- 1b. Before and after ----------------------------------------------------
+   A frosted-glass panel on light grey. --photo is the slider's size compared
+   with the full page width: change 0.7 to make it bigger or smaller. */
+.before-after {
+  --photo: 0.7;
+  --pad: clamp(24px, 3.4vw, 56px);
+  background:
+    radial-gradient(48% 60% at 12% 18%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(44% 56% at 90% 84%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(50% 60% at 82% 10%, rgba(31, 41, 55, 0.12), rgba(31, 41, 55, 0) 100%),
+    #E6E8EC;
+}
+.before-after__glass {
+  width: min(100%, calc(100% * var(--photo) + 2 * var(--pad)));
+  margin-inline: auto;
+  padding: var(--pad);
+  border-radius: calc(var(--radius-lg) + 12px);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.42));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 24px 60px -20px rgba(31, 41, 55, 0.22);
+}
 .before-after__head {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: end;
   gap: 24px clamp(32px, 6vw, 96px);
-  margin-bottom: clamp(40px, 5vw, 72px);
+  margin-bottom: clamp(28px, 3.4vw, 48px);
 }
-.before-after__head .lead { color: var(--text-on-dark); }
-.compare--feature { aspect-ratio: 16 / 10; max-height: calc(86 * var(--svh)); width: 100%; }
+.before-after__head .lead { color: var(--text); }
+.compare--feature { aspect-ratio: 16 / 10; max-height: calc(86 * var(--photo) * var(--svh)); width: 100%; }
 @media (max-width: 860px) {
   .before-after__head { grid-template-columns: 1fr; }
+  /* Small screens: the slider keeps the full width so the photos stay clear */
+  .before-after { --photo: 1; --pad: clamp(18px, 3vw, 28px); }
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .compare--feature { aspect-ratio: 3 / 4; max-height: none; }
