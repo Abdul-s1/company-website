@@ -47,6 +47,11 @@
 .button--dark { background: var(--black); color: var(--white); }
 .button--dark:hover { background: var(--orange); color: var(--black); }
 
+/* White with an orange outline: the second choice beside the orange button */
+.button--outline { background: var(--white); color: var(--black); box-shadow: inset 0 0 0 2px var(--orange); }
+.button--outline:hover { background: var(--orange); }
+.button--outline:active { background: var(--orange-deep); }
+
 /* Text link with an underline that wipes in */
 .text-link {
   position: relative;
