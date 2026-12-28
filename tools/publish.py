@@ -10,18 +10,20 @@ that are on the server but not in this project are left alone.
 The FTP username and password come from GitHub's private "Secrets".
 Never write them in this file: the project is public.
 """
+import base64
 import concurrent.futures
-import ftplib
+import hashlib
 import io
 import os
 import pathlib
-import ssl
 import subprocess
 import sys
 
+import paramiko                 # SFTP, the only kind of FTP login Xneelo accepts
+
 HOST = 'nssmart.co.za'
-CERTIFICATE_NAME = 'www.cpt4.host-h.net'   # the name on Xneelo's own certificate
-PORT = 21
+PORT = 22
+SERVER_FINGERPRINT = '7XDxgc/zRrXLl/ovwqbII5lh1GsczTYSRvObA4r5ndY'   # Xneelo's server, seen 28 Dec 2026
 FOLDER = 'public_html'
 BACKUP = pathlib.Path('replaced-files')    # the old copy of every replaced file
 
@@ -31,46 +33,45 @@ IN_ASSETS = {'.css', '.js', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.woff2', 
 TEXT = {'.html', '.css', '.js', '.xml', '.txt', '.svg'}
 
 
-class Server(ftplib.FTP_TLS):
-    """Encrypted FTP that also checks it is really talking to Xneelo."""
+class CheckXneelo(paramiko.MissingHostKeyPolicy):
+    """Refuses to log in unless the server proves it is Xneelo's."""
 
-    def ntransfercmd(self, cmd, rest=None):
-        # Xneelo's server may insist that file transfers reuse the login's encryption
-        conn, size = ftplib.FTP.ntransfercmd(self, cmd, rest)
-        if self._prot_p:
-            conn = self.context.wrap_socket(conn, server_hostname=self.host, session=self.sock.session)
-        return conn, size
+    def missing_host_key(self, client, hostname, key):
+        found = base64.b64encode(hashlib.sha256(key.asbytes()).digest()).decode().rstrip('=')
+        if found != SERVER_FINGERPRINT:
+            raise SystemExit(f'Stopped: the server is not the one we know (fingerprint {found}). Nothing was sent or changed.')
 
 
 def connect():
-    context = ssl.create_default_context()
-    context.maximum_version = ssl.TLSVersion.TLSv1_2
-    server = Server(context=context, timeout=60)
-    server.connect(HOST, PORT)
-    server.host = CERTIFICATE_NAME
+    client = paramiko.SSHClient()
+    client.set_missing_host_key_policy(CheckXneelo())
     try:                                       # ignore spaces pasted by accident
-        server.login(os.environ['XNEELO_FTP_USER'].strip(), os.environ['XNEELO_FTP_PASSWORD'].strip())
-    except ftplib.error_perm as error:
-        raise SystemExit(f'Stopped: Xneelo refused the login ({error}). Check both secrets on GitHub. Nothing was changed.')
-    server.prot_p()
+        client.connect(HOST, PORT, os.environ['XNEELO_FTP_USER'].strip(), os.environ['XNEELO_FTP_PASSWORD'].strip(),
+                       allow_agent=False, look_for_keys=False, timeout=60)
+    except paramiko.AuthenticationException:
+        raise SystemExit('Stopped: Xneelo refused the login. Check both secrets on GitHub. Nothing was changed.')
+    server = client.open_sftp()
+    server.client = client                     # keep the connection open while it is used
     # Some FTP users start inside public_html already
-    if FOLDER in [name.rsplit('/', 1)[-1] for name in server.nlst()]:
-        server.cwd(FOLDER)
+    server.chdir(FOLDER if FOLDER in server.listdir('.') else '.')
     home = read(server, 'index.html')
     if home is None or b'NS Smart' not in home:
         raise SystemExit('Stopped: this does not look like the NS Smart website folder. Nothing was changed.')
     return server
 
 
+def disconnect(server):
+    server.close()
+    server.client.close()
+
+
 def read(server, path):
     """The server's copy of a file, or None if it isn't there."""
     data = io.BytesIO()
     try:
-        server.retrbinary('RETR ' + path, data.write)
-    except ftplib.error_perm as error:
-        if str(error).startswith('550'):
-            return None
-        raise
+        server.getfo(path, data)
+    except FileNotFoundError:
+        return None
     return data.getvalue()
 
 
@@ -98,7 +99,7 @@ def compare(names):
             theirs = read(server, name)
             if theirs is None or not same(name, pathlib.Path(name).read_bytes(), theirs):
                 found.append((name, theirs))
-        server.quit()
+        disconnect(server)
         return found
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         results = list(pool.map(one_share, [names[i::3] for i in range(3)]))
@@ -117,19 +118,19 @@ def upload(changes):
         parents = list(pathlib.PurePosixPath(name).parents)[:-1]
         for folder in reversed(parents):
             try:
-                server.mkd(str(folder))
-            except ftplib.error_perm:
-                pass                                  # it is already there
+                server.stat(str(folder))
+            except FileNotFoundError:
+                server.mkdir(str(folder))
         # Upload, then read it back to be sure it arrived whole
         ours = pathlib.Path(name).read_bytes()
         for attempt in range(3):
-            server.storbinary('STOR ' + name, io.BytesIO(ours))
+            server.putfo(io.BytesIO(ours), name)
             if read(server, name) == ours:
                 break
         else:
             raise SystemExit(f'Stopped: {name} did not arrive whole after 3 tries. Run this again straight away.')
         print('Uploaded', name, flush=True)
-    server.quit()
+    disconnect(server)
 
 
 def report(title, changes):
@@ -150,7 +151,7 @@ def report(title, changes):
 def main(action):
     if not os.environ.get('XNEELO_FTP_USER') or not os.environ.get('XNEELO_FTP_PASSWORD'):
         raise SystemExit('Stopped: add XNEELO_FTP_USER and XNEELO_FTP_PASSWORD in GitHub first (Settings > Secrets and variables > Actions).')
-    connect().quit()          # try the login once before opening several connections
+    disconnect(connect())        # try the login once before opening several connections
     changes = compare(list(website_files()))
     if action == 'check':
         report('What will change on nssmart.co.za', changes)

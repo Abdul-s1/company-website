@@ -290,7 +290,7 @@ so make changes here, not there. To remove an old file from the server, delete i
 
 **Set up once, on GitHub:** an environment called `live` with yourself as required reviewer,
 and two repository secrets, `XNEELO_FTP_USER` and `XNEELO_FTP_PASSWORD`. If Xneelo moves the
-site to another server, the certificate check will stop the upload: update `CERTIFICATE_NAME`
+site to another server, the identity check will stop the upload: update `SERVER_FINGERPRINT`
 in `tools/publish.py`.
 
 ## Uploading to Xneelo by hand
