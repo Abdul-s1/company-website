@@ -1,0 +1,62 @@
+# Puts the website live on Xneelo, with your approval.
+#
+#   1. Something is pushed to the "live" branch.
+#   2. "Check" compares it with the live site and lists what is new or changed.
+#   3. "Upload" WAITS until you press Approve on GitHub, then uploads only those files.
+#
+# Pushing to any other branch does nothing to the live site.
+# The work is done by tools/publish.py, which never deletes anything.
+name: Publish to Xneelo
+
+on:
+  push:
+    branches: [live]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish          # one at a time
+
+jobs:
+  check:
+    name: Check what will change
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      count: ${{ steps.check.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        run: python3 tools/publish.py check
+        env:
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
+
+  upload:
+    name: Upload to the live site
+    needs: check
+    if: needs.check.outputs.count != '0'
+    environment:
+      name: live          # its "required reviewer" setting is what asks for your approval
+      url: https://nssmart.co.za
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/publish.py upload
+        env:
+          XNEELO_FTP_USER: ${{ secrets.XNEELO_FTP_USER }}
+          XNEELO_FTP_PASSWORD: ${{ secrets.XNEELO_FTP_PASSWORD }}
+      # The old version of every replaced file, kept for 90 days as an undo
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replaced-files
+          path: replaced-files
+          if-no-files-found: ignore
+          retention-days: 90

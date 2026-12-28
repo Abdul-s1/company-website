@@ -17,6 +17,7 @@ in this folder is exactly what gets uploaded.
 company-website/
 ├── index.html                 Home page
 ├── services.html              Services
+├── home-renovations.html      Homes (guided enquiry for homeowners)
 ├── projects.html              Our Work (project rows, full gallery, catalogue)
 ├── about.html                 About
 ├── quotation.html             Request a Quote
@@ -40,12 +41,14 @@ company-website/
     │   │                      scroll entrances
     │   └── pages/             One file per page, only loaded by that page
     │       ├── home.css  services.css  projects.css  about.css  quotation.css
+    │       └── home-renovations.css   (home.css is the home page; this is the Homes page)
     │
     ├── js/
     │   ├── main.js            Footer year, floating contact button, gallery
-    │   │                      filters and image viewer
+    │   │                      filters, image viewer and the privacy pop-up
     │   ├── nav.js             Phone menu
     │   ├── reveal.js          Scroll entrances + the zoom section on the home page
+    │   ├── planner.js         Homes page: the guided enquiry, step by step
     │   ├── showreel.js        Home hero: photo window with the timer bar
     │   └── slider.js          The before/after comparison slider
     │
@@ -54,6 +57,7 @@ company-website/
         ├── brand/             Logo pieces (header logo, opening animation)
         ├── showreel/          Home page showreel photos, 01, 02, 03… in play order
         ├── featured/          our-work-first.webp: the first photo on Our Work
+        │                      homes-….webp: the six photos on the Homes page
         └── projects/          One folder per project, numbered photos inside
             ├── room-803-deck/         the flagship rooftop deck
             ├── 9th-floor-lobby/  buffet-cladding/  timber-slat-wall/
@@ -153,6 +157,41 @@ way (delete it, drop in `our-work-first.jpg`, double-click `update-photos.bat`).
 new photo shows something different, update its `alt` in `projects.html` (search for
 `our-work-first`).
 
+### The Homes page
+
+**Areas, questions, options and replies** are all in the `SETTINGS` block at the top
+of **`assets/js/planner.js`**. You never need to touch anything below it.
+
+| I want to… | Change in `SETTINGS` |
+| --- | --- |
+| Add or remove an area | Copy or delete one `{ name: ..., reply: ..., parts: [...] }` line in `areas` |
+| Rename a part of an area | The text inside that area's `parts` |
+| Say "Yes, we work in…" for an area | Set its `reply` to `'yes'` (`'selected'` says "We take on selected projects") |
+| Change a reply | `areaReplies`, or the `reply` of a home type in `homes` |
+| Change a project's options | The `scopes` of that project, or `severalScopes` when more than one is chosen |
+| Change where enquiries are saved | `enquiryUrl`: the Google Apps Script web app address, ending in `/exec` |
+
+Keep the quote marks and commas. If a text has an apostrophe, use double quotes around
+it: `"We'll confirm"`. If you rename a project or home type, also change the matching
+`data-plan-project` or `data-plan-home` in `home-renovations.html`.
+
+Enquiries go to a private Google Sheet through a small Google script that lives in the
+Sheet, not on this website. While `enquiryUrl` is empty, the live page can't send and
+offers WhatsApp instead; on your own computer it shows a "Preview only" thank-you.
+
+**The photos** are in `assets/images/featured/`, each with a fixed name:
+
+| File | Where it shows |
+| --- | --- |
+| `homes-hero.webp` | Beside the first question (computers only) |
+| `homes-bathroom.webp`, `homes-rooms.webp`, `homes-outdoor.webp` | Beside the questions, as soon as that project is ticked (computers only). Kitchen uses the bathroom photo until there is a kitchen one |
+| `homes-before.webp`, `homes-after.webp` | The before/after slider (use two photos from the same spot) |
+
+Swap them the quick way above, **then update the description and caption**: in `photos`
+in `planner.js`, and in `home-renovations.html` for the hero and slider. Today's photos
+are hotel work and are labelled that way. Only drop "Hotel" when the new photo really is
+a private home. Never name the hotel, and check photos for branded cards or signs first.
+
 ### Before/after sliders
 
 Each slider is a `data-compare` block with two photos: the **after** photo first,
@@ -202,6 +241,11 @@ Paths below start from `assets/images/`.
 | Services | How we work | `projects/bathroom-gallery/completed-04.webp` |
 | Services | How we work | `projects/bathroom-gallery/completed-02.webp` |
 | Services | How we work | `projects/lift-lobby/after-01.webp` |
+| Homes | Planner | `featured/homes-hero.webp` |
+| Homes | Planner, bathroom chosen | `featured/homes-bathroom.webp` |
+| Homes | Planner, living area chosen | `featured/homes-rooms.webp` |
+| Homes | Planner, outdoor chosen | `featured/homes-outdoor.webp` |
+| Homes | Before and after | `featured/homes-before.webp`, `featured/homes-after.webp` |
 | Our Work | Projects | `featured/our-work-first.webp` |
 | Our Work | Projects | `projects/lift-lobby/after-02.webp` |
 | Our Work | Projects | `projects/lift-lobby/before-01.webp` |
@@ -228,17 +272,38 @@ Paths below start from `assets/images/`.
 
 ---
 
-## Uploading to Xneelo
+## Publishing to Xneelo automatically
+
+Push to the **`live`** branch and GitHub (`.github/workflows/publish.yml`) does the rest:
+
+1. **Check** compares every website file with the live site and lists what is new or changed.
+2. **Upload** waits. Open the run under **Actions** on GitHub, read the list, then press
+   **Review deployments > Approve and deploy**. Reject it and nothing changes.
+3. Only the listed files are uploaded. **Nothing is ever deleted from the server**, and
+   hidden files such as `.htaccess` are never touched.
+
+Pushing to any other branch never changes the live site. The old version of each replaced
+file is kept for 90 days on the run's page (**replaced-files**), as an undo.
+
+A file edited directly on Xneelo is replaced by this project's version at the next publish,
+so make changes here, not there. To remove an old file from the server, delete it by hand.
+
+**Set up once, on GitHub:** an environment called `live` with yourself as required reviewer,
+and two repository secrets, `XNEELO_FTP_USER` and `XNEELO_FTP_PASSWORD`. If Xneelo moves the
+site to another server, the certificate check will stop the upload: update `CERTIFICATE_NAME`
+in `tools/publish.py`.
+
+## Uploading to Xneelo by hand
 
 1. Log in to the Xneelo control panel and open **File Manager** for nssmart.co.za
    (or connect with an FTP program such as FileZilla).
 2. Open the `public_html` folder.
 3. Upload these files and folders, replacing what is there:
-   - `index.html`, `services.html`, `projects.html`, `about.html`, `quotation.html`
+   - `index.html`, `services.html`, `home-renovations.html`, `projects.html`, `about.html`, `quotation.html`
    - the whole `assets` folder
    - `logo.png`, `favicon.png`, `robots.txt`, `sitemap.xml`
    - `NS_Smart_Renovation_Catalogue.pdf`
-4. **Don't upload** `README.md`, `.gitignore`, `update-photos.bat`, the `tools` folder, the `.git` folder,
+4. **Don't upload** `README.md`, `.gitignore`, `update-photos.bat`, the `tools`, `.github` or `.git` folders,
    or a `.taste-skill` or `.claude` folder.
 5. Optional tidy-up: the old site had loose files in `assets/css/` (`site.css`,
    `home.css`, …), `assets/js/` (`site.js`, `projects.js`) and flat images in
