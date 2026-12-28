@@ -1,0 +1,12 @@
+# NS SMART website settings (made by this project; see README, "Browser settings file")
+#
+# Tells phones and computers to ask "has this changed?" each time they open the
+# site, so visitors see new versions straight away. If nothing changed, the
+# server just says so and the saved copy is used, so pages still open quickly.
+# Photos and fonts are only checked again after an hour.
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico|woff2)$">
+    Header set Cache-Control "max-age=3600"
+  </FilesMatch>
+</IfModule>

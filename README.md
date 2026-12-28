@@ -280,7 +280,7 @@ Push to the **`live`** branch and GitHub (`.github/workflows/publish.yml`) does 
 2. **Upload** waits. Open the run under **Actions** on GitHub, read the list, then press
    **Review deployments > Approve and deploy**. Reject it and nothing changes.
 3. Only the listed files are uploaded. **Nothing is ever deleted from the server**, and
-   hidden files such as `.htaccess` are never touched.
+   hidden files are never touched, except our own `.htaccess` (below).
 
 Pushing to any other branch never changes the live site. The old version of each replaced
 file is kept for 90 days on the run's page (**replaced-files**), as an undo.
@@ -292,6 +292,13 @@ so make changes here, not there. To remove an old file from the server, delete i
 and two repository secrets, `XNEELO_FTP_USER` and `XNEELO_FTP_PASSWORD`. If Xneelo moves the
 site to another server, the identity check will stop the upload: update `SERVER_FINGERPRINT`
 in `tools/publish.py`.
+
+### Browser settings file
+
+`.htaccess` tells phones and computers to check for a new version each time they open the site
+(photos and fonts: once an hour). The publisher only touches it if the copy on the server is ours
+(its first line says so), tests the live site straight after uploading it, and switches it off
+again if the site doesn't open.
 
 ## Uploading to Xneelo by hand
 

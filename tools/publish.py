@@ -18,6 +18,8 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
+import urllib.request
 
 import paramiko                 # SFTP, the only kind of FTP login Xneelo accepts
 
@@ -27,7 +29,13 @@ SERVER_FINGERPRINT = '7XDxgc/zRrXLl/ovwqbII5lh1GsczTYSRvObA4r5ndY'   # Xneelo's 
 FOLDER = 'public_html'
 BACKUP = pathlib.Path('replaced-files')    # the old copy of every replaced file
 
-# Only these can ever be uploaded. README, tools and hidden files can't.
+# The browser settings file. A mistake in it could stop the whole site opening, so
+# it goes last, the site is tested straight after, and it is undone if that fails.
+SETTINGS = '.htaccess'
+OURS = b'# NS SMART website settings'       # a settings file without this first line is never touched
+SITE = 'https://nssmart.co.za/'
+
+# Only these (and the settings file) can ever be uploaded. README, tools and other hidden files can't.
 TOP_LEVEL = {'.html', '.xml', '.txt', '.png', '.pdf', '.ico', '.svg'}
 IN_ASSETS = {'.css', '.js', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.woff2', '.txt', '.pdf'}
 TEXT = {'.html', '.css', '.js', '.xml', '.txt', '.svg'}
@@ -79,13 +87,16 @@ def website_files():
     names = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')
     for name in filter(None, names):
         path = pathlib.PurePosixPath(name)
+        if name == SETTINGS:
+            yield name
+            continue
         allowed = TOP_LEVEL if len(path.parts) == 1 else IN_ASSETS if path.parts[0] == 'assets' else set()
         if path.suffix.lower() in allowed and not any(part.startswith('.') for part in path.parts):
             yield name
 
 
 def same(name, ours, theirs):
-    if pathlib.PurePosixPath(name).suffix.lower() in TEXT:   # ignore Windows/Linux line endings
+    if name == SETTINGS or pathlib.PurePosixPath(name).suffix.lower() in TEXT:   # ignore Windows/Linux line endings
         ours, theirs = ours.replace(b'\r\n', b'\n'), theirs.replace(b'\r\n', b'\n')
     return ours == theirs
 
@@ -97,20 +108,38 @@ def compare(names):
         found = []
         for name in share:
             theirs = read(server, name)
+            if name == SETTINGS and theirs is not None and not theirs.startswith(OURS):
+                print(f'Note: the server already has its own {SETTINGS}, so ours was left out.', flush=True)
+                continue
             if theirs is None or not same(name, pathlib.Path(name).read_bytes(), theirs):
                 found.append((name, theirs))
         disconnect(server)
         return found
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         results = list(pool.map(one_share, [names[i::3] for i in range(3)]))
-    # Photos, styles and scripts first, pages after them, the sitemap last
+    # Photos, styles and scripts first, pages after them, then the sitemap and the settings file
     order = {'.html': 1, '.xml': 2}
-    return sorted(sum(results, []), key=lambda item: (order.get(pathlib.PurePosixPath(item[0]).suffix, 0), item[0]))
+    return sorted(sum(results, []), key=lambda item: (3 if item[0] == SETTINGS else order.get(pathlib.PurePosixPath(item[0]).suffix, 0), item[0]))
+
+
+def site_opens():
+    """True if the live home page and a stylesheet open normally."""
+    for attempt in range(3):
+        try:
+            for page in ('', 'assets/css/base.css'):
+                with urllib.request.urlopen(SITE + page, timeout=20) as answer:
+                    answer.read()
+            return True
+        except OSError:                        # includes "500 server error" answers
+            time.sleep(3)
+    return False
 
 
 def upload(changes):
     server = connect()
     for name, theirs in changes:
+        if name == SETTINGS and not site_opens():
+            raise SystemExit(f'Stopped before {SETTINGS}: the live site could not be tested. Everything else was uploaded.')
         if theirs is not None:
             copy = BACKUP / name
             copy.parent.mkdir(parents=True, exist_ok=True)
@@ -129,6 +158,9 @@ def upload(changes):
                 break
         else:
             raise SystemExit(f'Stopped: {name} did not arrive whole after 3 tries. Run this again straight away.')
+        if name == SETTINGS and not site_opens():
+            server.putfo(io.BytesIO(theirs if theirs is not None else OURS + b' (switched off)\n'), name)
+            raise SystemExit(f'Stopped: the site did not open with the new {SETTINGS}, so it was switched off again. Everything else was uploaded.')
         print('Uploaded', name, flush=True)
     disconnect(server)
 
