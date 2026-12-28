@@ -29,6 +29,9 @@
   .service-item:nth-child(even) img { width: 70%; justify-self: end; }
 }
 
+/* Link to the Homes page, under the list */
+.service-more { margin-top: clamp(56px, 7vw, 96px); }
+
 /* --- 2. How we work ---------------------------------------------------------
    Each stage is a large rounded photograph on a soft grey field. Its verb is
    "sticky", so it holds the middle of the screen while the photo scrolls

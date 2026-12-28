@@ -5,6 +5,7 @@
      2. The floating contact button
      3. Gallery filters on Our Work
      4. The image viewer (lightbox) on Our Work
+     5. Pop-ups (the privacy notice on Homes)
    ========================================================================== */
 (() => {
   /* --- 1. Footer year ------------------------------------------------- */
@@ -137,4 +138,24 @@
       if (Math.abs(dx) > 50) showPhoto(index + (dx < 0 ? 1 : -1));
     });
   }
+
+  /* --- 5. Pop-ups -----------------------------------------------------------
+     A button with data-dialog-open="privacy" opens <dialog id="privacy">.
+     Close with its Close button, Escape, or a click outside it. Focus then
+     goes back to the button that opened it. */
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('[data-dialog-open]');
+    if (opener) {
+      const dialog = document.getElementById(opener.dataset.dialogOpen);
+      dialog.addEventListener('close', () => opener.focus({ preventScroll: true }), { once: true });
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      return;
+    }
+    const dialog = event.target.closest('dialog[open]');
+    if (!dialog) return;
+    const box = dialog.getBoundingClientRect();
+    const outside = event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+    if (outside || event.target.closest('[data-dialog-close]')) dialog.close();
+  });
 })();
