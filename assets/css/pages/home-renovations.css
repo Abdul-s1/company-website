@@ -6,7 +6,7 @@
      4. What we do: four large tiles that start the planner
      5. Before and after
      6. Apartments
-     7. What happens next, and questions
+     7. Questions
      8. Final prompt
      9. Privacy notice pop-up
    ========================================================================== */
@@ -251,11 +251,7 @@
 .homes-apartment h2, .homes-split h2 { font-size: clamp(1.875rem, 3.6vw, 3.5rem); line-height: 1.06; }
 .homes-apartment p { margin-bottom: 28px; font-size: 1.1875rem; }
 
-/* --- 7. What happens next, and questions -------------------------------------- */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 72px); counter-reset: step; }
-.steps li { counter-increment: step; font-size: 1.125rem; }
-.steps li::before { content: counter(step); display: block; margin-bottom: 14px; color: var(--ink); font-family: var(--font-display); font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 600; letter-spacing: -0.05em; line-height: 0.9; }
-.steps strong { display: block; margin-bottom: 6px; color: var(--ink); font-family: var(--font-display); font-size: var(--size-title); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+/* --- 7. Questions ("What happens next?" uses .steps in components.css) ---------- */
 
 .homes-questions { padding-top: 0; }
 .homes-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 32px clamp(40px, 7vw, 112px); }
@@ -286,10 +282,6 @@
   .homes-hero__text, .homes-compare, .homes-apartment, .homes-split { grid-template-columns: 1fr; }
   .planner { grid-template-columns: 1fr; min-height: 420px; padding: 8px; }
   .planner__photo { display: none; }
-  .steps { grid-template-columns: 1fr; }
-  .steps li { display: grid; grid-template-columns: 64px 1fr; }
-  .steps li::before { grid-row: 1 / 3; margin: 0; }
-  .steps li > * { grid-column: 2; }
 }
 @media (max-width: 700px) {
   .homes-hero__text { gap: 10px; }

@@ -2,7 +2,7 @@
    NS SMART — main.js
    Small site-wide helpers:
      1. The year in the footer
-     2. The floating contact button
+     2. The contact bar on phones
      3. Gallery filters on Our Work
      4. The image viewer (lightbox) on Our Work
      5. Pop-ups (the privacy notice on Homes)
@@ -13,39 +13,29 @@
     el.textContent = new Date().getFullYear();
   });
 
-  /* --- 2. Floating contact button ---------------------------------------
-     Shows after you scroll past most of the first screen, and hides again
-     whenever the footer or a contact section is visible (no doubling up). */
-  const floatButton = document.querySelector('[data-float-contact]');
-  if (floatButton) {
-    const blockers = document.querySelectorAll('.site-footer, .cta-split, .cta-band');
-    let blockersVisible = 0;
-
-    // On phones it also tucks away while you scroll down to read,
-    // and comes back as soon as you scroll up.
-    const narrow = window.matchMedia('(max-width: 700px)');
-    let lastY = window.scrollY;
-    let scrollingDown = false;
-
-    const update = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastY) > 4) { scrollingDown = y > lastY; lastY = y; }
-      const pastFirstScreen = y > window.innerHeight * 0.6;
-      const tucked = narrow.matches && scrollingDown;
-      floatButton.classList.toggle('is-visible', pastFirstScreen && blockersVisible === 0 && !tucked);
+  /* --- 2. Contact bar (phones) -------------------------------------------
+     Hides while the enquiry planner is on screen or the keyboard is open.
+     The menu, pop-ups and photo viewer hide it in components.css. */
+  const contactBar = document.querySelector('[data-contact-bar]');
+  if (contactBar) {
+    const reasons = { planner: false, typing: false, keyboard: false };
+    const hideWhile = (reason, on) => {
+      reasons[reason] = on;
+      contactBar.classList.toggle('is-hidden', Object.values(reasons).some(Boolean));
     };
 
-    if ('IntersectionObserver' in window) {
-      const visible = new Set();
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target));
-        blockersVisible = visible.size;
-        update();
-      });
-      blockers.forEach(el => observer.observe(el));
+    const planner = document.querySelector('[data-planner]');
+    if (planner && 'IntersectionObserver' in window) {
+      new IntersectionObserver(entries => hideWhile('planner', entries.at(-1).isIntersecting)).observe(planner);
     }
-    window.addEventListener('scroll', update, { passive: true });
-    update();
+
+    const isTextField = el => Boolean(el?.matches?.('textarea, input:not([type="radio"], [type="checkbox"], [type="button"], [type="submit"])'));
+    document.addEventListener('focusin', event => hideWhile('typing', isTextField(event.target)));
+    document.addEventListener('focusout', () => hideWhile('typing', false));
+
+    // The keyboard makes the visible part of the page much shorter
+    const view = window.visualViewport;
+    view?.addEventListener('resize', () => hideWhile('keyboard', window.innerHeight - view.height * view.scale > 150));
   }
 
   /* --- 3. Gallery filters (Our Work) -------------------------------------

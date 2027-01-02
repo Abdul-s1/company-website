@@ -93,6 +93,7 @@
   font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
 }
 /* Underline that grows from the left on hover, and marks the current page */
 .main-nav a:not(.button)::after {
@@ -132,8 +133,9 @@
 .nav-toggle[aria-expanded="true"] .nav-toggle__lines { transform: rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle__lines::before { transform: translateY(-8px) rotate(-90deg); }
 
-/* Phone and small tablet: the links move into a full-screen panel */
-@media (max-width: 900px) {
+/* Phones and tablets: the links move into a full-screen panel.
+   (1023px is also written in nav.js: change both together.) */
+@media (max-width: 1023px) {
   .nav-toggle { display: inline-flex; }
 
   .main-nav {
@@ -169,13 +171,11 @@
      so the menu links stand out. (The panel can't blur the page itself:
      it sits inside the frosted header, which keeps its blur to itself.) */
   main,
-  .site-footer,
-  .float-contact {
+  .site-footer {
     transition: filter 360ms var(--ease-smooth), opacity 360ms var(--ease-smooth);
   }
   body.menu-open main,
-  body.menu-open .site-footer,
-  body.menu-open .float-contact {
+  body.menu-open .site-footer {
     filter: blur(14px);
     opacity: 0.55;
   }

@@ -107,7 +107,7 @@ const SETTINGS = {
 /* ==========================================================================
    The workings
      1. Answers and memory      4. Contact details, sending and the reply
-     2. Moving between steps    5. Page buttons and the fixed phone button
+     2. Moving between steps    5. Page buttons
      3. Drawing each step
    ========================================================================== */
 (() => {
@@ -117,7 +117,6 @@ const SETTINGS = {
   const announcer = planner.querySelector('[data-planner-announcer]');
   const photo = planner.querySelector('[data-planner-photo]');
   const photoCaption = planner.querySelector('[data-planner-caption]');
-  const fixedButton = document.querySelector('[data-planner-float]');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* --- 1. Answers and memory --------------------------------------------
@@ -269,7 +268,6 @@ const SETTINGS = {
     bar.style.width = barWidth + '%';
     planner.classList.toggle('is-started', hasStarted() || Boolean(sentTo));
     showPhoto();
-    updateFixedButton();
   }
 
   function areaReply() {
@@ -548,7 +546,7 @@ const SETTINGS = {
         make('a', { class: 'button button--primary on-light', href: sentTo.link, target: '_blank', rel: 'noopener' }, 'Continue on WhatsApp')));
   }
 
-  /* --- 5. Page buttons and the fixed phone button ------------------------
+  /* --- 5. Page buttons -------------------------------------------------
      data-plan-project="Bathroom"  opens the planner with that project ticked
      data-plan-home="Apartment"    … with that home selected
      data-plan                     … at the visitor's current step */
@@ -565,19 +563,6 @@ const SETTINGS = {
       goTo(STEPS.indexOf(wanted) < STEPS.indexOf(open) ? wanted : open);
     });
   });
-
-  function updateFixedButton() {
-    if (fixedButton) fixedButton.textContent = hasStarted() ? 'Continue my project' : 'Plan my renovation';
-  }
-  if (fixedButton && 'IntersectionObserver' in window) {
-    // Hidden while the planner, the final prompt or the footer is on screen
-    const onScreen = new Set();
-    const watcher = new IntersectionObserver(entries => {
-      entries.forEach(entry => entry.isIntersecting ? onScreen.add(entry.target) : onScreen.delete(entry.target));
-      fixedButton.classList.toggle('is-visible', onScreen.size === 0);
-    });
-    document.querySelectorAll('[data-planner], .cta-band, .site-footer').forEach(el => watcher.observe(el));
-  }
 
   // If the saved answers no longer match SETTINGS (an option was renamed), start fresh
   try { draw(); } catch (e) { answers = blankAnswers(); draw(); }

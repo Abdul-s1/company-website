@@ -17,7 +17,7 @@ in this folder is exactly what gets uploaded.
 company-website/
 ├── index.html                 Home page
 ├── services.html              Services
-├── home-renovations.html      Homes (guided enquiry for homeowners)
+├── home-renovations.html      Home renovations (guided enquiry for homeowners)
 ├── projects.html              Our Work (project rows, full gallery, catalogue)
 ├── about.html                 About
 ├── quotation.html             Request a Quote
@@ -37,17 +37,17 @@ company-website/
     │   ├── base.css           Brand colours, fonts, type sizes, spacing (start here)
     │   ├── layout.css         Glass header with logo, phone menu, page titles, footer
     │   ├── components.css     Buttons, links, before/after slider, marquee,
-    │   │                      contact block, floating contact button, image viewer,
-    │   │                      scroll entrances
+    │   │                      contact block, contact bar on phones, image viewer,
+    │   │                      scroll entrances, numbered steps
     │   └── pages/             One file per page, only loaded by that page
     │       ├── home.css  services.css  projects.css  about.css  quotation.css
     │       └── home-renovations.css   (home.css is the home page; this is the Homes page)
     │
     ├── js/
-    │   ├── main.js            Footer year, floating contact button, gallery
+    │   ├── main.js            Footer year, contact bar on phones, gallery
     │   │                      filters, image viewer and the privacy pop-up
     │   ├── nav.js             Phone menu
-    │   ├── reveal.js          Scroll entrances + the zoom section on the home page
+    │   ├── reveal.js          Scroll entrances
     │   ├── planner.js         Homes page: the guided enquiry, step by step
     │   ├── showreel.js        Home hero: photo window with the timer bar
     │   └── slider.js          The before/after comparison slider
@@ -72,6 +72,7 @@ company-website/
 | --- | --- |
 | Change a colour or font size everywhere | `assets/css/base.css`, section 2 "Design tokens" |
 | Change a phone number or email | Search all `.html` files for the old number and replace it |
+| Change the phone contact bar | The `<nav class="contact-bar">` block near the bottom of each page |
 | Edit the menu | The `<nav class="main-nav">` block near the top of each page, and the footer menu at the bottom |
 | Swap any photo | See **Swapping photos** below |
 | Change the showreel speed | `REEL_TIME` at the top of `assets/js/showreel.js` |
@@ -220,27 +221,21 @@ Paths below start from `assets/images/`.
 | Page | Section | Photo file |
 | --- | --- | --- |
 | Home | Hero showreel | `showreel/01.webp … 10.webp` |
-| Home | What we deliver | `projects/9th-floor-lobby/08.webp` |
-| Home | What we deliver | `projects/buffet-cladding/04.webp` |
-| Home | What we deliver | `projects/gym/08.webp` |
-| Home | What we deliver | `projects/room-803-deck/04.webp` |
+| Home | What we deliver | `projects/room-803-deck/08.webp` |
+| Home | What we deliver | `projects/buffet-cladding/05.webp` |
+| Home | What we deliver | `projects/suite-bathroom/after-04.webp` |
+| Home | What we deliver | `projects/timber-slat-wall/02.webp` |
 | Home | Before and after (phone version) | `projects/suite-bathroom/after-02.webp` |
 | Home | Before and after | `projects/lift-lobby/after-02.webp` |
 | Home | Before and after (phone version) | `projects/suite-bathroom/before-02.webp` |
 | Home | Before and after | `projects/lift-lobby/before-01.webp` |
-| Home | Close-up showcase | `projects/room-803-deck/18.webp` |
-| Home | Working in open hotels | `projects/9th-floor-lobby/10.webp` |
+| Home | Working in open hotels | `projects/ceilings-foyer/01.webp` |
 | Home | Contact call to action | `projects/room-803-deck/06.webp` |
-| Services | Page hero | `projects/lift-lobby/after-02.webp` |
+| Services | Page hero | `projects/timber-slat-wall/01.webp` |
 | Services | Core services | `projects/bathroom-gallery/completed-03.webp` |
-| Services | Core services | `projects/lift-lobby/after-01.webp` |
-| Services | Core services | `projects/suite-bathroom/after-01.webp` |
+| Services | Core services | `projects/ceilings/04.webp` |
+| Services | Core services | `projects/room-803-deck/21.webp` |
 | Services | Core services | `projects/bathroom-gallery/completed-06.webp` |
-| Services | How we work | `projects/lift-lobby/before-02.webp` |
-| Services | How we work | `projects/suite-bathroom/before-01.webp` |
-| Services | How we work | `projects/bathroom-gallery/completed-04.webp` |
-| Services | How we work | `projects/bathroom-gallery/completed-02.webp` |
-| Services | How we work | `projects/lift-lobby/after-01.webp` |
 | Homes | Planner | `featured/homes-hero.webp` |
 | Homes | Planner, bathroom chosen | `featured/homes-bathroom.webp` |
 | Homes | Planner, living area chosen | `featured/homes-rooms.webp` |
@@ -256,17 +251,17 @@ Paths below start from `assets/images/`.
 | Our Work | Projects | `projects/ceilings-foyer/04.webp` |
 | Our Work | Projects | `projects/gym/02.webp` |
 | Our Work | Catalogue download | `projects/room-803-deck/15.webp` |
-| Our Work | Catalogue download | `projects/9th-floor-lobby/08.webp` |
-| Our Work | Catalogue download | `projects/bathroom-gallery/completed-05.webp` |
-| About | Page hero | `projects/bathroom-gallery/completed-02.webp` |
-| About | Our company | `projects/lift-lobby/after-01.webp` |
-| About | Photo strip | `projects/bathroom-gallery/completed-03.webp` |
-| About | Photo strip | `projects/lift-lobby/after-02.webp` |
-| About | Photo strip | `projects/suite-bathroom/after-01.webp` |
+| Our Work | Catalogue download | `projects/timber-slat-wall/04.webp` |
+| Our Work | Catalogue download | `projects/bathroom-gallery/completed-01.webp` |
+| About | Page hero | `projects/buffet-cladding/03.webp` |
+| About | Our company | `projects/9th-floor-lobby/06.webp` |
+| About | Photo strip | `projects/gym/04.webp` |
+| About | Photo strip | `projects/room-803-deck/16.webp` |
+| About | Photo strip | `projects/timber-slat-wall/04.webp` |
 | Request a Quote |  | `brand/logo-480.webp` |
-| Request a Quote | Recent work | `projects/lift-lobby/after-02.webp` |
+| Request a Quote | Recent work | `projects/room-803-deck/30.webp` |
 | Request a Quote | Recent work | `projects/bathroom-gallery/completed-05.webp` |
-| Request a Quote | Recent work | `projects/bathroom-gallery/completed-01.webp` |
+| Request a Quote | Recent work | `projects/gym/06.webp` |
 | Request a Quote | Recent work | `projects/lift-lobby/after-01.webp` |
 | Our Work | Full gallery | 77 photos, one line each, in `projects.html` under "Full gallery" |
 

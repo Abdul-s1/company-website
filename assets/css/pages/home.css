@@ -4,8 +4,7 @@
      1. Hero: headline + showreel window with timer
      1b. Before and after slider (sits after the bento grid on the page)
      2. What we deliver: bento grid of glass-labelled tiles
-     3. Close-up showcase (scroll zoom)
-     4. Built for buildings that stay open
+     3. Built for buildings that stay open
    ========================================================================== */
 
 /* --- 0. Opening moment --------------------------------------------------------
@@ -119,11 +118,13 @@ html.has-intro .intro {
 }
 .hero__actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  gap: 16px 28px;
+  gap: 16px;
 }
+/* The two paths, commercial and home: equal buttons side by side */
+.hero__paths { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hero__paths .button { white-space: nowrap; }
 /* On white, the main button hovers to black */
 .hero .button--primary:hover { background: var(--black); color: var(--white); }
 
@@ -298,7 +299,7 @@ html.has-intro .intro {
   .hero h1 { font-size: 9.4vw; }
   .hero__text { gap: 22px; }
   .hero__actions { width: 100%; }
-  .hero__actions .button { width: 100%; }
+  .hero__paths { grid-template-columns: 1fr; gap: 12px; width: 100%; }
   .showreel { margin-top: 32px; }
   .showreel__window { aspect-ratio: 4 / 5; }
   /* On phones the pill keeps the timer and button; the title sits above it */
@@ -382,6 +383,8 @@ html.has-intro .intro {
   object-fit: cover;
   transition: transform 1200ms var(--ease-smooth);
 }
+/* Keeps the toilet clear of the label in the short desktop tile. */
+.tile--maintenance img { object-position: 50% 88%; }
 .tile:hover img { transform: scale(1.05); }
 .tile__glass {
   position: absolute;
@@ -427,80 +430,7 @@ html.has-intro .intro {
   .tile--hotel .tile__text, .tile--fitout .tile__text { display: none; }
 }
 
-/* --- 3. Close-up showcase -------------------------------------------------
-   A tall section with a stage that stays pinned while you scroll.
-   reveal.js sets data-stage="0|1|2" and the photograph zooms to each detail. */
-.zoom {
-  position: relative;
-  height: calc(260 * var(--vh));
-  background: var(--paper);
-}
-.zoom__stage {
-  position: sticky;
-  top: var(--header-height);
-  height: calc(100 * var(--svh) - var(--header-height));
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-rows: 1fr auto 1fr;
-  align-items: center;
-  padding-inline: var(--gutter);
-  overflow: hidden;
-}
-.zoom__title { display: contents; }
-.zoom__title-top,
-.zoom__title-bottom {
-  grid-column: 1 / -1;
-  justify-self: center;
-  position: relative;
-  z-index: 1;
-  white-space: nowrap;
-  font-size: clamp(2.5rem, 6.4vw, 6.5rem);
-}
-.zoom__title-top { grid-row: 1; align-self: end; margin-bottom: 0.28em; }
-.zoom__title-bottom { grid-row: 3; align-self: start; margin-top: 0.28em; }
-.zoom__frame {
-  grid-column: 2;
-  grid-row: 2;
-  width: min(30vw, calc(46 * var(--svh)));
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  isolation: isolate;
-  background: var(--slate);
-}
-.zoom__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 1400ms var(--ease-smooth), transform-origin 0s;
-}
-.zoom[data-stage="1"] .zoom__img { transform-origin: 28% 36%; transform: scale(1.8); }
-.zoom[data-stage="2"] .zoom__img { transform-origin: 74% 84%; transform: scale(2.4); }
-.zoom__caption {
-  grid-column: 3;
-  grid-row: 2;
-  align-self: start;
-  max-width: 28ch;
-  margin-left: clamp(24px, 3vw, 56px);
-  color: var(--ink);
-  font-size: 1.0625rem;
-}
-
-@media (max-width: 860px) {
-  .zoom { height: calc(220 * var(--vh)); }
-  .zoom__stage { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto auto 1fr; gap: 0; }
-  .zoom__title-top { grid-row: 2; margin-bottom: 16px; font-size: 10.5vw; }
-  .zoom__frame { grid-column: 1; grid-row: 3; justify-self: center; width: min(70vw, calc(44 * var(--svh))); }
-  .zoom__title-bottom { grid-row: 4; margin-top: 16px; font-size: 10.5vw; }
-  .zoom__caption { grid-column: 1; grid-row: 5; justify-self: center; align-self: start; margin: 16px 0 0; text-align: center; font-size: 1rem; }
-}
-/* Without motion the section is just the photograph at normal height */
-@media (prefers-reduced-motion: reduce) {
-  .zoom { height: auto; }
-  .zoom__stage { position: relative; top: 0; height: auto; padding-block: var(--section-gap); }
-}
-
-/* --- 4. Built for buildings that stay open --------------------------------- */
+/* --- 3. Built for buildings that stay open --------------------------------- */
 .open-hotels__head { max-width: 920px; }
 .open-hotels__head .lead { margin-top: 24px; }
 .open-hotels__tiles {

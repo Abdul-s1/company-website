@@ -65,7 +65,8 @@
   --size-small: 0.875rem;                         /* 14px notes     */
 
   /* Spacing */
-  --gutter: clamp(1.25rem, 4vw, 3.5rem);          /* the page's outer margin */
+  /* The page's outer margin (never less than a phone's notch when it is turned sideways) */
+  --gutter: max(clamp(1.25rem, 4vw, 3.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --section-gap: clamp(6rem, 13vw, 12rem);        /* space between sections */
   --max-width: 1440px;
 

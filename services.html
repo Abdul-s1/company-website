@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="Explore NS Smart hospitality renovation, commercial refurbishment, construction, fit-out and planned maintenance services in Cape Town.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>Renovation Services | NS Smart Cape Town</title>
@@ -41,7 +41,7 @@
     <nav class="main-nav" id="main-navigation" data-main-nav aria-label="Primary navigation">
       <a href="index.html">Home</a>
       <a href="services.html" aria-current="page">Services</a>
-      <a href="home-renovations.html">Homes</a>
+      <a href="home-renovations.html">Home renovations</a>
       <a href="projects.html">Our Work</a>
       <a href="about.html">About</a>
       <a class="button button--primary main-nav__cta" href="quotation.html">Commercial quote</a>
@@ -96,7 +96,7 @@
               <li>Property improvement projects</li>
             </ul>
           </div>
-          <img src="assets/images/projects/lift-lobby/after-01.webp" loading="lazy" alt="Corridor with navy slatted wall panels">
+          <img src="assets/images/projects/ceilings/04.webp" loading="lazy" class="focus-low" alt="Boardroom with a new ceiling, dark bulkheads and downlights">
         </article>
         <article class="service-item" data-reveal>
           <h3>Construction and fit-outs</h3>
@@ -109,7 +109,7 @@
               <li>Painting, with glazing and lighting coordinated</li>
             </ul>
           </div>
-          <img src="assets/images/projects/suite-bathroom/after-01.webp" loading="lazy" alt="New vanity with a stone top and undercounter cupboards">
+          <img src="assets/images/projects/room-803-deck/21.webp" loading="lazy" alt="Outdoor kitchen with hardwood cupboard doors, a granite top, a sink and new floor tiles">
         </article>
         <article class="service-item" data-reveal>
           <h3>Planned maintenance</h3>
@@ -130,37 +130,19 @@
   </section>
 
   <!-- ===================== How we work =====================
-       One word per stage. Each word holds the centre of the screen
-       while its photograph passes behind it. -->
-  <section class="process" aria-labelledby="process-title">
-    <h2 id="process-title" class="visually-hidden">How we work: a controlled process from brief to handover</h2>
-    <ol class="process__list" role="list">
-      <li class="process__panel">
-        <img src="assets/images/projects/lift-lobby/before-02.webp" loading="lazy" alt="">
-        <p class="process__verb" aria-hidden="true">Assess</p>
-        <p class="process__text"><strong>Assessment.</strong> Understand the site, scope, constraints and required finish.</p>
-      </li>
-      <li class="process__panel">
-        <img src="assets/images/projects/suite-bathroom/before-01.webp" loading="lazy" alt="">
-        <p class="process__verb" aria-hidden="true">Plan</p>
-        <p class="process__text"><strong>Planning.</strong> Sequence trades, materials and working periods around operations.</p>
-      </li>
-      <li class="process__panel">
-        <img src="assets/images/projects/bathroom-gallery/completed-04.webp" loading="lazy" alt="">
-        <p class="process__verb" aria-hidden="true">Prepare</p>
-        <p class="process__text"><strong>Preparation.</strong> Protect the site, isolate work areas and prepare surfaces.</p>
-      </li>
-      <li class="process__panel">
-        <img src="assets/images/projects/bathroom-gallery/completed-02.webp" loading="lazy" alt="">
-        <p class="process__verb" aria-hidden="true">Build</p>
-        <p class="process__text"><strong>Execution.</strong> Complete installation, finishing and coordinated trade work.</p>
-      </li>
-      <li class="process__panel">
-        <img src="assets/images/projects/lift-lobby/after-01.webp" loading="lazy" alt="">
-        <p class="process__verb" aria-hidden="true">Hand over</p>
-        <p class="process__text"><strong>Handover.</strong> Finalise the space and return it ready for use.</p>
-      </li>
-    </ol>
+       Five numbered steps, the same style as "What happens next?" on the
+       Home renovations page (.steps in components.css). -->
+  <section class="section section--paper process" aria-labelledby="process-title">
+    <div class="container">
+      <h2 id="process-title" data-reveal>How we work: a controlled process from brief to handover</h2>
+      <ol class="steps steps--five" role="list" data-reveal>
+        <li><strong>Assessment.</strong> <span>Understand the site, scope, constraints and required finish.</span></li>
+        <li><strong>Planning.</strong> <span>Sequence trades, materials and working periods around operations.</span></li>
+        <li><strong>Preparation.</strong> <span>Protect the site, isolate work areas and prepare surfaces.</span></li>
+        <li><strong>Execution.</strong> <span>Complete installation, finishing and coordinated trade work.</span></li>
+        <li><strong>Handover.</strong> <span>Finalise the space and return it ready for use.</span></li>
+      </ol>
+    </div>
   </section>
 
   <!-- ===================== Where we add value ===================== -->
@@ -187,9 +169,14 @@
   </section>
 </main>
 
-<!-- ===================== Floating contact button =====================
-     Appears once you scroll past the first screen (main.js). -->
-<a class="float-contact" href="quotation.html" data-float-contact>Commercial quote</a>
+<!-- ===================== Contact bar (phones only) =====================
+     Stays at the bottom of the screen on phones. Hides while the menu, a
+     pop-up, the keyboard or the enquiry planner is open (main.js). -->
+<nav class="contact-bar" aria-label="Quick contact" data-contact-bar>
+  <a href="tel:+27678027070"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</a>
+  <a href="https://wa.me/27678027070"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>WhatsApp</a>
+  <a href="quotation.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4"/></svg>Quote</a>
+</nav>
 
 <!-- ===================== Footer ===================== -->
 <footer class="site-footer">
@@ -197,7 +184,7 @@
     <nav class="site-footer__menu" aria-label="Footer">
       <a href="index.html">Home</a>
       <a href="services.html">Services</a>
-      <a href="home-renovations.html">Homes</a>
+      <a href="home-renovations.html">Home renovations</a>
       <a href="projects.html">Our Work</a>
       <a href="about.html">About</a>
       <a href="quotation.html">Commercial quote</a>

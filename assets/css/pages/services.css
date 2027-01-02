@@ -1,7 +1,7 @@
 /* ==========================================================================
    NS SMART — pages/services.css   (only loaded by services.html)
      1. Service list: name | what it covers | photo
-     2. How we work: one verb per full-screen photo
+     2. How we work: numbered steps
      3. Where we add value
    ========================================================================== */
 
@@ -32,75 +32,10 @@
 /* Link to the Homes page, under the list */
 .service-more { margin-top: clamp(56px, 7vw, 96px); }
 
-/* --- 2. How we work ---------------------------------------------------------
-   Each stage is a large rounded photograph on a soft grey field. Its verb is
-   "sticky", so it holds the middle of the screen while the photo scrolls
-   past behind it; the sentence sits in a frosted-glass card.
-   --steps is the size of the whole block (photo, word and height) compared
-   with a full screen: change 0.75 to make it bigger or smaller. */
-.process { --steps: 0.75; --panel: calc(100 * var(--steps) * var(--svh)); background: var(--paper); padding-block: clamp(16px, 2vw, 24px); }
-.process__list { display: grid; gap: clamp(16px, 2vw, 24px); }
-.process__list { margin: 0; padding: 0; list-style: none; }
-.process__panel {
-  position: relative;
-  display: flow-root;             /* keeps the verb's top margin inside the panel */
-  width: calc((100% - 2 * var(--gutter)) * var(--steps));
-  max-width: calc((var(--max-width) - 2 * var(--gutter)) * var(--steps));
-  margin-inline: auto;
-  overflow: clip;
-  border-radius: var(--radius-lg);
-  height: var(--panel);
-  min-height: calc(560px * var(--steps));
-}
-.process__panel img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.66) saturate(1.05);   /* dimmed just enough for white type */
-}
-.process__verb {
-  position: sticky;
-  z-index: 1;
-  max-width: none;
-  top: calc(50 * var(--svh) - 0.45em);       /* holds the middle of the screen */
-  margin-top: calc(var(--panel) * 0.5 - 0.45em);
-  margin-bottom: calc(var(--panel) * 0.25);              /* stops above the sentence at the bottom */
-  padding-inline: var(--gutter);
-  color: var(--white);
-  font-family: var(--font-display);
-  font-size: calc(clamp(4rem, 15vw, 15rem) * var(--steps));
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-  text-align: center;
-  white-space: nowrap;
-}
-.process__text {
-  position: absolute;
-  left: clamp(16px, 2vw, 28px);
-  bottom: clamp(16px, 2vw, 28px);
-  z-index: 1;
-  max-width: 40ch;
-  padding: 18px 22px;
-  border-radius: calc(var(--radius-lg) - 8px);
-  background: var(--glass-light);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-edge);
-  color: var(--text);
-  font-size: 1.0625rem;
-}
-.process__text strong { color: var(--ink); }
-
-@media (max-width: 700px) {
-  /* Phones: shorter with a smaller word, but the photo keeps the full width */
-  .process { --panel: calc(85 * var(--steps) * var(--svh)); }
-  .process__panel { width: calc(100% - 2 * var(--gutter)); }
-  .process__verb { font-size: calc(19vw * var(--steps)); margin-bottom: max(calc(var(--panel) * 0.38), 190px); }
-  .process__text { right: clamp(16px, 2vw, 28px); font-size: 1rem; }
-}
+/* --- 2. How we work -----------------------------------------------------------
+   The numbered steps are .steps in components.css. The next section has the
+   same grey background, so only one gap is needed between them. */
+.process { padding-bottom: 0; }
 
 /* --- 3. Where we add value ------------------------------------------------- */
 .sectors {
